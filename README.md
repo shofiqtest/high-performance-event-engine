@@ -85,4 +85,4 @@ cmake --build . --config Release
 
 ## Author
 
-Md Shofiqul Islam — Systems & DevOps Engineering
+Md Shofiqul Islam — Embedded Systems & Cloud Engineer

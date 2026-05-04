@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: event-engine-benchmark
+  labels:
+    app: event-engine
+spec:
+  ttlSecondsAfterFinished: 300   # auto-clean after 5 min
+  backoffLimit: 0                # don't retry on failure
+  template:
+    metadata:
+      labels:
+        app: event-engine
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: event-engine
+        image: eventengineacr.azurecr.io/event-engine:v1
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "256Mi"
+          limits:
+            cpu: "1"
+            memory: "512Mi"

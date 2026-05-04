@@ -1,0 +1,56 @@
+trigger:
+  branches:
+    include:
+      - main
+
+variables:
+  acrName: 'eventengineacr'
+  imageRepository: 'event-engine'
+  imageTag: '$(Build.BuildId)'
+  aksResourceGroup: 'event-engine-rg'
+  aksClusterName: 'event-engine-aks'
+
+stages:
+
+  - stage: Build
+    displayName: Build and Push to ACR
+    jobs:
+      - job: BuildPush
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: Docker@2
+            displayName: Build and push image
+            inputs:
+              command: buildAndPush
+              repository: $(imageRepository)
+              dockerfile: Dockerfile
+              containerRegistry: acr-service-connection   # Azure DevOps service connection to ACR
+              tags: |
+                $(imageTag)
+                latest
+
+  - stage: Deploy
+    displayName: Deploy Job to AKS
+    dependsOn: Build
+    jobs:
+      - deployment: DeployJob
+        pool:
+          vmImage: ubuntu-latest
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: KubernetesManifest@1
+                  displayName: Apply event-engine job
+                  inputs:
+                    action: deploy
+                    connectionType: azureResourceManager
+                    azureSubscriptionConnection: azure-service-connection  # Azure DevOps service connection to subscription
+                    azureResourceGroup: $(aksResourceGroup)
+                    kubernetesCluster: $(aksClusterName)
+                    manifests: kubernetes/job.yaml
+                    containers: $(acrName).azurecr.io/$(imageRepository):$(imageTag)

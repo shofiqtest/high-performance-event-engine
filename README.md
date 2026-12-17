@@ -1,6 +1,6 @@
 # High-Performance Event Processing Engine (C++)
 
-A production-grade, lock-free multi-threaded event processing engine built with modern C++17. Designed to handle millions of events per second from simulated IoT/medical sensors with minimal latency.
+A production-grade, lock-free multi-threaded event processing engine built with modern C++17. Handles millions of events per second from simulated IoT/medical sensors.
 
 ## Architecture
 
@@ -26,12 +26,14 @@ A production-grade, lock-free multi-threaded event processing engine built with 
 
 ## Performance
 
-On a modern 8-core machine (Release build, `-O3 -march=native`):
+Measured on an 8-core AMD Ryzen 7 250 laptop (Fedora 42 on WSL2, GCC 15.2, `-O3 -march=native`), range over 5 runs:
 
 | Config | Events | Throughput | Avg Latency |
 |--------|--------|------------|-------------|
-| 4P / 4C | 2,000,000 | ~8–12M events/sec | ~1–5 µs |
-| 8P / 8C | 8,000,000 | ~15–20M events/sec | ~2–8 µs |
+| 4P / 4C | 2,000,000 | 4.0–5.3M events/sec | 1.0–3.0 ms |
+| 8P / 8C | 8,000,000 | 4.8–5.7M events/sec | 4.0–6.1 ms |
+
+Latency is measured from event creation to consumption while producers run at full speed, so it includes time spent waiting in the queue. The default build runs 4P / 4C; for 8P / 8C, change `NUM_PRODUCERS`, `NUM_CONSUMERS` and `EVENTS_PER_SENSOR` in `src/main.cpp`. Results depend on the machine.
 
 ## Build
 
